@@ -6,7 +6,7 @@
 //   2. post:  upscale with chunky pixels, plus chromatic aberration, bloom, scanlines,
 //      aperture mask, film grain, colour grade and vignette
 //
-// The dark theme turns the same field into dusk, with the motes glowing like fireflies.
+// The meadow is shown at dusk, with the motes glowing like fireflies.
 
 const VERT = /* glsl */ `#version 300 es
 void main() {
@@ -19,7 +19,6 @@ precision highp float;
 out vec4 outColor;
 uniform vec2 uRes;
 uniform float uTime;
-uniform float uNight;
 
 const int LAYERS = 6;
 const float FOCUS = 0.6;     // which depth layer is in focus (0 far .. 1 near)
@@ -51,12 +50,12 @@ float wind(float x, float t) {
 }
 
 vec3 sky(vec2 p, vec2 sun) {
-  vec3 top = mix(vec3(0.58, 0.65, 0.55), vec3(0.11, 0.15, 0.15), uNight);
-  vec3 hor = mix(vec3(0.82, 0.83, 0.72), vec3(0.34, 0.29, 0.25), uNight);
+  vec3 top = vec3(0.11, 0.15, 0.15);
+  vec3 hor = vec3(0.34, 0.29, 0.25);
   vec3 c = mix(hor, top, smoothstep(-0.15, 0.55, p.y));
   float d = length((p - sun) * vec2(1.0, 1.25));
-  vec3 sunC = mix(vec3(1.0, 0.95, 0.82), vec3(0.95, 0.60, 0.40), uNight);
-  c += sunC * (0.20 * exp(-d * 2.4) + 0.20 * exp(-d * 7.0) + 0.18 * exp(-d * 25.0)) * mix(1.0, 0.6, uNight);
+  vec3 sunC = vec3(0.95, 0.60, 0.40);
+  c += sunC * (0.20 * exp(-d * 2.4) + 0.20 * exp(-d * 7.0) + 0.18 * exp(-d * 25.0)) * 0.6;
   return c;
 }
 
@@ -156,37 +155,32 @@ vec4 layer(vec2 p, float li, float k, vec2 sun, float t) {
     pc += vec3(1.0, 0.93, 0.80) * rim * 0.30;
     L = over(L, pc, a);
   }
-  L.rgb *= mix(vec3(1.0), vec3(0.46, 0.44, 0.52), uNight);
+  L.rgb *= vec3(0.46, 0.44, 0.52);  // dusk light
   return L;
 }
 
 void main() {
   vec2 p = (gl_FragCoord.xy - 0.5 * uRes) / uRes.y;
   float t = uTime;
-  vec2 sun = vec2(uRes.x / uRes.y * 0.22, mix(0.30, 0.03, uNight));
+  vec2 sun = vec2(uRes.x / uRes.y * 0.22, 0.03);  // low, just above the horizon
   vec3 col = sky(p, sun);
   vec3 haze = sky(vec2(p.x, HORIZON + 0.04), sun);
 
   // Distant hills melting into the haze.
   float hill = HORIZON + 0.03 * noise(vec2(p.x * 2.5 + 11.0, 0.0)) + 0.012 * noise(vec2(p.x * 11.0, 1.0));
-  vec3 hc = mix(haze, vec3(0.50, 0.58, 0.46) * mix(1.0, 0.35, uNight), 0.3);
+  vec3 hc = mix(haze, vec3(0.50, 0.58, 0.46) * 0.35, 0.3);
   col = mix(col, hc, smoothstep(0.008, -0.008, p.y - hill));
-
-  // Faint shafts of diffused sunlight.
-  vec2 sd = p - sun;
-  float shaft = pow(noise(vec2(atan(sd.y, sd.x) * 9.0, t * 0.05)), 3.0) * exp(-length(sd) * 1.3);
-  col += vec3(1.0, 0.94, 0.80) * shaft * 0.16 * (1.0 - uNight);
 
   for (int i = 0; i < LAYERS; i++) {
     float k = float(i) / float(LAYERS - 1);
     vec4 L = layer(p, float(i), k, sun, t);
     L.rgb = mix(L.rgb, haze * L.a, pow(1.0 - k, 1.6) * 0.7);  // atmospheric haze
-    L.rgb *= mix(1.0, mix(0.9, 0.8, uNight), smoothstep(0.7, 1.0, k));           // foreground in soft shade
+    L.rgb *= mix(1.0, 0.8, smoothstep(0.7, 1.0, k));           // foreground in soft shade
     col = L.rgb + col * (1.0 - L.a);
   }
 
-  // Luminous motes drifting up through the air; near ones become soft bokeh discs.
-  vec3 mote = mix(vec3(1.0, 0.93, 0.76), vec3(0.98, 0.86, 0.45), uNight);
+  // Firefly motes drifting up through the air; near ones become soft bokeh discs.
+  vec3 mote = vec3(0.98, 0.86, 0.45);
   for (int i = 0; i < 3; i++) {
     float fi = float(i);
     float sc = mix(10.0, 3.2, fi * 0.5);
@@ -201,7 +195,7 @@ void main() {
     float core = exp(-d * d / (size * size));
     float g = fi > 1.5 ? smoothstep(size * 1.6, size * 1.2, d) * 0.35 + core * 0.4 : core;
     float tw = 0.55 + 0.45 * sin(t * (0.8 + 1.5 * h) + h * 40.0);
-    col += mote * g * tw * mix(0.55, 0.95, uNight);
+    col += mote * g * tw * 0.95;
   }
   outColor = vec4(col, 1.0);
 }`;
@@ -213,7 +207,6 @@ uniform sampler2D uScene;
 uniform vec2 uLow;
 uniform vec2 uOut;
 uniform float uTime;
-uniform float uNight;
 
 float hash12(vec2 p) {
   vec3 p3 = fract(vec3(p.xyx) * 0.1031);
@@ -251,7 +244,7 @@ void main() {
   // Faded, muted grade with lifted sage shadows.
   float l = dot(c, vec3(0.299, 0.587, 0.114));
   c = mix(vec3(l), c, 0.82);
-  c = c * 0.86 + vec3(0.06, 0.075, 0.06) * mix(1.0, 0.45, uNight);
+  c = c * 0.86 + vec3(0.027, 0.034, 0.027);
 
   // CRT: scanlines on the low-res rows, aperture mask, slow rolling band.
   c *= 0.9 + 0.1 * (0.5 + 0.5 * cos(uv.y * uLow.y * 6.2831853));
@@ -263,7 +256,7 @@ void main() {
 
   // Film grain and vignette.
   c += (hash12(gl_FragCoord.xy + fract(uTime * 7.13) * 391.0) - 0.5) * 0.07 * (0.4 + 0.6 * (1.0 - l));
-  c *= mix(mix(0.74, 0.6, uNight), 1.0, smoothstep(0.85, 0.25, length(cc * vec2(1.0, 0.9))));
+  c *= mix(0.6, 1.0, smoothstep(0.85, 0.25, length(cc * vec2(1.0, 0.9))));
   outColor = vec4(clamp(c, 0.0, 1.0), 1.0);
 }`;
 
@@ -311,14 +304,12 @@ export function startMeadow(canvas: HTMLCanvasElement): void {
 	const su = {
 		res: gl.getUniformLocation(scene, 'uRes'),
 		time: gl.getUniformLocation(scene, 'uTime'),
-		night: gl.getUniformLocation(scene, 'uNight'),
 	};
 	const pu = {
 		scene: gl.getUniformLocation(post, 'uScene'),
 		low: gl.getUniformLocation(post, 'uLow'),
 		out: gl.getUniformLocation(post, 'uOut'),
 		time: gl.getUniformLocation(post, 'uTime'),
-		night: gl.getUniformLocation(post, 'uNight'),
 	};
 
 	gl.bindVertexArray(gl.createVertexArray());
@@ -350,9 +341,6 @@ export function startMeadow(canvas: HTMLCanvasElement): void {
 		gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
 	};
 
-	const isDark = () => document.documentElement.dataset.theme === 'dark';
-	let night = isDark() ? 1 : 0;
-
 	const draw = (time: number) => {
 		if (sizeDirty) {
 			resize();
@@ -363,7 +351,6 @@ export function startMeadow(canvas: HTMLCanvasElement): void {
 		gl.useProgram(scene);
 		gl.uniform2f(su.res, lowW, lowH);
 		gl.uniform1f(su.time, time);
-		gl.uniform1f(su.night, night);
 		gl.drawArrays(gl.TRIANGLES, 0, 3);
 
 		gl.bindTexture(gl.TEXTURE_2D, tex);
@@ -377,7 +364,6 @@ export function startMeadow(canvas: HTMLCanvasElement): void {
 		gl.uniform2f(pu.low, lowW, lowH);
 		gl.uniform2f(pu.out, canvas.width, canvas.height);
 		gl.uniform1f(pu.time, time);
-		gl.uniform1f(pu.night, night);
 		gl.drawArrays(gl.TRIANGLES, 0, 3);
 		canvas.classList.add('is-live');
 	};
@@ -392,14 +378,10 @@ export function startMeadow(canvas: HTMLCanvasElement): void {
 		const dt = now - last;
 		if (dt < 1000 / FPS - 2) return;
 		last = now;
-		night += ((isDark() ? 1 : 0) - night) * Math.min(1, (dt / 1000) * 2.5); // ease between themes
 		draw((now - start) / 1000 + 30);
 	};
 
-	const still = () => {
-		night = isDark() ? 1 : 0;
-		draw(42);
-	};
+	const still = () => draw(42);
 
 	const run = () => {
 		cancelAnimationFrame(raf);
@@ -413,9 +395,6 @@ export function startMeadow(canvas: HTMLCanvasElement): void {
 	});
 	document.addEventListener('visibilitychange', run);
 	reduceMotion.addEventListener('change', run);
-	new MutationObserver(() => {
-		if (reduceMotion.matches) still();
-	}).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 	canvas.addEventListener('webglcontextlost', (e) => {
 		e.preventDefault();
 		cancelAnimationFrame(raf);

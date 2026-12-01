@@ -1,18 +1,5 @@
+/* The site is dark only, laid over the dusk meadow (src/lib/meadow.ts). */
 :root {
-	color-scheme: light;
-	--bg: #fff;
-	--text: #222;
-	--muted: #3f463b;
-	--link: #1a4b8c;
-	--link-hover: #0a2c59;
-	--rule: #e5e5e5;
-	--code-bg: #f3f3f3;
-	--halo: 0 0 1px rgb(255 255 255 / 0.7), 0 0 6px rgb(255 255 255 / 0.55), 0 0 16px rgb(240 240 225 / 0.35);
-	--meadow-fallback: linear-gradient(#e2e0d0, #b7c1a6 55%, #7f8e70);
-}
-
-/* Dark: explicit choice, or the system preference when no choice was made. */
-:root[data-theme='dark'] {
 	color-scheme: dark;
 	--bg: #121212;
 	--text: #e6e6e6;
