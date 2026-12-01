@@ -2,11 +2,13 @@
 	color-scheme: light;
 	--bg: #fff;
 	--text: #222;
-	--muted: #666;
+	--muted: #3f463b;
 	--link: #1a4b8c;
 	--link-hover: #0a2c59;
 	--rule: #e5e5e5;
 	--code-bg: #f3f3f3;
+	--halo: 0 0 1px rgb(255 255 255 / 0.7), 0 0 6px rgb(255 255 255 / 0.55), 0 0 16px rgb(240 240 225 / 0.35);
+	--meadow-fallback: linear-gradient(#e2e0d0, #b7c1a6 55%, #7f8e70);
 }
 
 /* Dark: explicit choice, or the system preference when no choice was made. */
@@ -14,11 +16,13 @@
 	color-scheme: dark;
 	--bg: #121212;
 	--text: #e6e6e6;
-	--muted: #9a9a9a;
+	--muted: #b4b4ae;
 	--link: #7db3f5;
 	--link-hover: #a9ccf8;
 	--rule: #2c2c2c;
 	--code-bg: #232323;
+	--halo: 0 0 2px rgb(0 0 0 / 0.9), 0 0 10px rgb(0 0 0 / 0.7), 0 0 22px rgb(0 0 0 / 0.45);
+	--meadow-fallback: linear-gradient(#1c2321, #2a2a24 55%, #151a16);
 }
 
 *,
@@ -27,12 +31,19 @@
 	box-sizing: border-box;
 }
 
+html {
+	/* Shown until (or instead of, without WebGL) the animated meadow. */
+	background: var(--bg) var(--meadow-fallback) fixed;
+}
+
 body {
 	min-height: 100vh;
 	margin: 0;
 	padding: clamp(32px, 8vh, 96px) 24px 32px;
-	background: var(--bg);
+	background: transparent;
 	color: var(--text);
+	/* Text sits straight on the meadow; a soft halo keeps it readable. */
+	text-shadow: var(--halo);
 	font-family: Arial, Helvetica, sans-serif;
 	line-height: 1.6;
 	display: flex;
