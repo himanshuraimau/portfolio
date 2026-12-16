@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 1000" fill="none" stroke="#70b8ac" stroke-width=".9">
+  <defs>
+    <path id="line" d="M-540 1170Q-240 970 -150 820C-40 730 110 825 140 640S50 460 110 336 344 304 365 160 277 36 375-90"/>
+    <g id="group">
+      <use href="#line"/>
+      <use href="#line" x="13" y="8"/>
+      <use href="#line" x="26" y="16"/>
+      <use href="#line" x="39" y="24"/>
+      <use href="#line" x="52" y="32"/>
+    </g>
+    <g id="side">
+      <use href="#group" x="-195" y="-120"/>
+      <use href="#group" x="-130" y="-80"/>
+      <use href="#group" x="-65" y="-40"/>
+      <use href="#group"/>
+      <use href="#group" x="65" y="40"/>
+      <use href="#group" x="130" y="80"/>
+      <use href="#group" x="195" y="120"/>
+      <use href="#group" x="260" y="160"/>
+      <use href="#group" x="325" y="200"/>
+      <use href="#group" x="390" y="240"/>
+    </g>
+  </defs>
+  <use href="#side"/>
+  <use href="#side" transform="translate(1500 1000) rotate(180)"/>
+</svg>

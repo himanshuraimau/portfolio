@@ -1,0 +1,14 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PostList from '../components/PostList.astro';
+import { getPosts, byDateDesc } from '../lib/blog';
+const posts = (await getPosts()).sort(byDateDesc);
+---
+<BaseLayout title="Field notes" description="Notes on software, systems, and finance.">
+	<h1>Field notes</h1>
+	<PostList posts={posts} showCategory />
+	<p><a href="/blog/">Browse by topic →</a></p>
+</BaseLayout>
+<style>
+	p { margin-top: 32px; font-size: 14px; }
+</style>

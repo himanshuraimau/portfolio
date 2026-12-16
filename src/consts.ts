@@ -21,7 +21,8 @@ export const LINKS = [
 
 export const NAV = [
 	{ label: 'Home', href: '/' },
-	{ label: 'Blog', href: '/blog/' },
+	{ label: 'Work', href: '/work/' },
+	{ label: 'Notes', href: '/notes/' },
 ];
 
 // Blog structure: src/content/blog/<section>/<category>/<post>.md
@@ -44,6 +45,7 @@ export const CATEGORIES: Record<string, { title: string; description: string }> 
 		description:
 			"My notes from Aswath Damodaran's corporate finance lectures, generated with Google NotebookLM.",
 	},
+	'tech/language-models': { title: 'Language models', description: 'Notes on preparing data and building language models.' },
 	'tech/general': {
 		title: 'General',
 		description: 'Miscellaneous posts.',

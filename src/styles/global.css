@@ -1,90 +1,66 @@
-/* The site is dark only, laid over the dusk meadow (src/lib/meadow.ts). */
 :root {
 	color-scheme: dark;
-	--bg: #121212;
-	--text: #e6e6e6;
-	--muted: #b4b4ae;
-	--link: #7db3f5;
-	--link-hover: #a9ccf8;
-	--rule: #2c2c2c;
-	--code-bg: #232323;
-	--halo: 0 0 2px rgb(0 0 0 / 0.9), 0 0 10px rgb(0 0 0 / 0.7), 0 0 22px rgb(0 0 0 / 0.45);
-	--meadow-fallback: linear-gradient(#1c2321, #2a2a24 55%, #151a16);
+	--bg: #14191f;
+	--text: #e6edf0;
+	--body: #c6d0d7;
+	--muted: #9aaab5;
+	--link: #8bd5c6;
+	--link-hover: #bcfff2;
+	--rule: #344049;
+	--code-bg: #212a32;
+	--display: 'Jersey 10', monospace;
+	--mono: 'JetBrains Mono Variable', monospace;
 }
-
-*,
-*::before,
-*::after {
-	box-sizing: border-box;
+:root[data-theme=light] {
+	color-scheme: light;
+	--bg: #f2f4ee;
+	--text: #152831;
+	--body: #283c45;
+	--muted: #526369;
+	--link: #136659;
+	--link-hover: #083c35;
+	--rule: #becdc9;
+	--code-bg: #d8e2df;
 }
-
-html {
-	/* Shown until (or instead of, without WebGL) the animated meadow. */
-	background: var(--bg) var(--meadow-fallback) fixed;
-}
-
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--bg); scroll-padding-top: 24px; }
+html:not(.js) .js-only, [hidden] { display: none !important; }
 body {
 	min-height: 100vh;
 	margin: 0;
-	padding: clamp(32px, 8vh, 96px) 24px 32px;
-	background: transparent;
-	color: var(--text);
-	/* Text sits straight on the meadow; a soft halo keeps it readable. */
-	text-shadow: var(--halo);
-	font-family: Arial, Helvetica, sans-serif;
-	line-height: 1.6;
+	padding-inline: 20px;
+	color: var(--body);
+	font: 15px/1.7 var(--mono);
 	display: flex;
 	flex-direction: column;
 }
-
-.container {
-	width: 100%;
-	max-width: 620px;
-	margin-inline: auto;
+.terrain {
+	position: fixed;
+	inset: 0;
+	z-index: -1;
+	background: url('/contours.svg') center / cover no-repeat,
+		radial-gradient(circle, var(--muted) .75px, transparent 1px) center / 14px 14px;
+	opacity: .15;
+	mask-image: linear-gradient(to right, black, transparent calc(50% - 300px), transparent calc(50% + 300px), black);
 }
-
-main {
-	flex: 1;
+.container { width: 100%; max-width: 672px; margin-inline: auto; }
+main { flex: 1; }
+h1,h2,h3 { color: var(--text); text-wrap: balance; }
+h1,h2 { font: 400 52px/1 var(--display); margin: 0 0 18px; }
+h2 { font-size: 32px; margin: 40px 0 16px; }
+p { margin: 0 0 14px; }
+a,button { color: var(--link); text-decoration: none; }
+a:hover,button:hover,a:focus-visible,button:focus-visible { color: var(--link-hover); }
+a:hover, .prose a { text-decoration: underline; text-underline-offset: .25em; }
+button { cursor: pointer; background: none; border: 0; font: inherit; padding: 0; }
+:focus-visible { outline: 2px dashed var(--link); outline-offset: 4px; }
+::selection { background: var(--link); color: var(--bg); }
+.muted { color: var(--muted); font-size: 13px; }
+@media(max-width: 720px) {
+	.terrain { display: none; }
+	body { font-size: 14px; }
+	h1 { font-size: 44px; }
 }
-
-h1 {
-	margin: 0 0 20px;
-	font-size: clamp(2rem, 6vw, 2.75rem);
-	line-height: 1.15;
-}
-
-h2 {
-	margin: 48px 0 16px;
-	font-size: 1.25rem;
-}
-
-p {
-	margin: 0 0 14px;
-}
-
-a {
-	color: var(--link);
-	text-decoration: underline;
-	text-underline-offset: 3px;
-}
-
-a:hover,
-a:focus-visible {
-	color: var(--link-hover);
-}
-
-.links {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 12px 22px;
-	margin-top: 30px;
-}
-
-.muted {
-	color: var(--muted);
-	font-size: 0.875rem;
-}
-
 /* Blog post body */
 .prose img {
 	max-width: 100%;

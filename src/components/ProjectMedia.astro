@@ -1,0 +1,70 @@
+---
+import type { CollectionEntry } from 'astro:content';
+interface Props { project: CollectionEntry<'projects'>; detail?: boolean }
+const { project: { id, data }, detail } = Astro.props;
+const Tag = detail ? 'div' : 'a';
+---
+<div class="media">
+	<Tag href={detail ? undefined : `/work/${id}/`} aria-label={detail ? undefined : `View ${data.title}`}>
+		<img src={data.poster} alt={data.alt} width="640" height="360" />
+		{data.video && <video muted playsinline loop preload="none" data-src={data.video} aria-hidden="true"></video>}
+	</Tag>
+	{data.video && (
+		<button type="button" class="js-only" aria-label="Play preview">
+			<svg viewBox="0 0 12 12" width="12" height="12" fill="currentColor" aria-hidden="true">
+				<path class="play" d="M2 1v10l9-5z"/><path class="pause" d="M2 1h3v10H2zm5 0h3v10H7z"/>
+			</svg>
+		</button>
+	)}
+</div>
+<style>
+	.media { position: relative; border: 1px solid var(--rule); background: #0d171e; }
+	a, img { display: block; }
+	img,video { width: 100%; height: auto; }
+	video { position: absolute; inset: 0; opacity: 0; pointer-events: none; }
+	.playing video { opacity: 1; }
+	button {
+		display: grid; place-items: center; width: 34px; height: 34px;
+		position: absolute; right: 4px; bottom: 4px; background: #0d171ecf; color: #b2ecdf;
+	}
+	.pause,.playing .play { display: none; }
+	.playing .pause { display: block; }
+</style>
+
+<script>
+	let active: HTMLVideoElement | undefined;
+	const motion = matchMedia('(prefers-reduced-motion: reduce)');
+	const connection = (navigator as Navigator & { connection?: { saveData: boolean } }).connection;
+	document.querySelectorAll<HTMLVideoElement>('.media video').forEach(video => {
+		const media = video.closest<HTMLElement>('.media')!;
+		const button = media.querySelector('button')!;
+		const play = () => {
+			if (active && active !== video) active.pause();
+			active = video;
+			if (!video.src) video.src = video.dataset.src!;
+			video.play().catch(() => video.pause());
+		};
+		const autoplay = () => {
+			if (!motion.matches && !connection?.saveData && !document.hidden) play();
+		};
+		const showState = (playing: boolean) => {
+			media.classList.toggle('playing', playing);
+			button.setAttribute('aria-label', playing ? 'Pause preview' : 'Play preview');
+		};
+		video.addEventListener('playing', () => showState(true));
+		video.addEventListener('pause', () => showState(false));
+		video.addEventListener('error', () => { showState(false); button.hidden = true; });
+		button.addEventListener('click', () => video.paused ? play() : video.pause());
+		media.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') autoplay(); });
+		media.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') video.pause(); });
+		media.querySelector('a')?.addEventListener('focus', autoplay);
+		media.addEventListener('focusout', e => {
+			if (!media.contains(e.relatedTarget as Node)) video.pause();
+		});
+		new IntersectionObserver(([entry]) => {
+			if (!entry.isIntersecting) video.pause();
+		}).observe(media);
+	});
+	document.addEventListener('visibilitychange', () => { if (document.hidden) active?.pause(); });
+	motion.addEventListener('change', () => active?.pause());
+</script>

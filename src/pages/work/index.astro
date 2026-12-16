@@ -1,0 +1,14 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProjectRow from '../../components/ProjectRow.astro';
+
+const projects = (await getCollection('projects')).sort((a,b) => a.data.order - b.data.order);
+---
+<BaseLayout title="Work" description="Projects in observability, language models and systems programming.">
+	<h1>Work</h1>
+	{projects.map(async project => {
+		const { Content } = await render(project);
+		return <ProjectRow project={project}><Content /></ProjectRow>;
+	})}
+</BaseLayout>

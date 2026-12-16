@@ -1,41 +1,70 @@
 ---
 import { NAV } from '../consts';
-
 const path = Astro.url.pathname;
 const isActive = (href: string) =>
-	href === '/' ? path === '/' : path.startsWith(href);
+	href === '/' ? path === '/' : path.startsWith(href) || (href === '/notes/' && path.startsWith('/blog/'));
 ---
 
 <header class="container">
+	<a class="brand" href="/" aria-label="Himanshu Rai home"><img src="/favicon.svg" alt="" width="44" height="30" /></a>
 	<nav aria-label="Primary">
-		{
-			NAV.map((item) => (
-				<a href={item.href} aria-current={isActive(item.href) ? 'page' : undefined}>
-					{item.label}
-				</a>
-			))
-		}
+		{NAV.map((item) => (
+			<a href={item.href} aria-current={isActive(item.href) ? 'page' : undefined}>{item.label}</a>
+		))}
 	</nav>
+	<span class="clock muted js-only" title="India Standard Time"><time></time> IST</span>
+	<button class="js-only" id="theme" aria-label="Light mode" aria-pressed="false">
+		<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7">
+			<g class="sun">
+				<circle cx="12" cy="12" r="4.4" />
+				<path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2.4 2.4m11.2 11.2L20 20M4 20l2.4-2.4M17.6 6.4 20 4"/>
+			</g>
+			<path class="moon" d="M20.5 14A9 9 0 0 1 10 3.5 9 9 0 1 0 20.5 14Z"/>
+		</svg>
+	</button>
 </header>
 
+<script>
+	const clock = document.querySelector('header time')!;
+	const format = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit' });
+	const tick = () => { clock.textContent = format.format(new Date()); };
+	tick();
+	setInterval(tick, 10000);
+
+	const button = document.querySelector('#theme')!;
+	const root = document.documentElement;
+	const sync = () => {
+		button.setAttribute('aria-pressed', String(root.dataset.theme === 'light'));
+		document.querySelector('meta[name="theme-color"]')!.setAttribute('content', getComputedStyle(root).getPropertyValue('--bg'));
+	};
+	sync();
+	button.addEventListener('click', () => {
+		root.dataset.theme = root.dataset.theme === 'light' ? 'dark' : 'light';
+		try { localStorage.setItem('theme', root.dataset.theme); } catch {}
+		sync();
+	});
+</script>
+
 <style>
+	header, nav, .brand, button { display: flex; align-items: center; }
 	header {
-		display: flex;
-		align-items: center;
-		min-height: 36px;
-		margin-bottom: clamp(32px, 8vh, 72px);
+		padding: 28px 0 18px;
+		border-bottom: 1px solid var(--rule);
+		margin-bottom: 42px;
 	}
-	nav {
-		display: flex;
-		gap: 22px;
-	}
-	nav a {
-		color: var(--muted);
-		text-decoration: none;
-	}
-	nav a:hover,
-	nav a[aria-current='page'] {
-		color: var(--text);
-		text-decoration: underline;
+	nav { gap: 26px; margin: 0 auto 0 30px; font-size: 14px; }
+	nav a { color: var(--muted); line-height: 36px; }
+	nav a[aria-current] { color: var(--link); text-decoration: underline; text-underline-offset: 6px; }
+	.clock { font-size: 12px; padding-right: 18px; border-right: 1px solid var(--rule); }
+	button { height: 36px; padding-left: 18px; }
+	.moon, :global([data-theme=light]) .sun { display: none; }
+	:global([data-theme=light]) .moon { display: block; }
+	:global([data-theme=light]) .brand { filter: brightness(.5) saturate(2); }
+	@media (max-width: 540px) {
+		header { padding: 17px 0 12px; margin-bottom: 28px; }
+		nav { gap: 18px; margin-left: 20px; }
+		.clock { display: none; }
+		button { padding-left: 8px; }
+		.brand img { width: 36px; }
 	}
 </style>

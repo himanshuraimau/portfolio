@@ -1,0 +1,67 @@
+---
+const photos = [
+	{ name: 'rooftops', alt: 'Rooftops and palms below a ridge of hills and heavy clouds', settings: '40mm · f/5 · 1/160s' },
+	{ name: 'palm', alt: 'Palm leaves silhouetted against evening clouds', settings: '135mm · f/5.6 · 1/250s' },
+	{ name: 'hills', alt: 'Two rocky hilltops under a storm cloud', settings: '82mm · f/5.6 · 1/160s' },
+];
+---
+
+<figure aria-label="Photography" aria-roledescription="carousel">
+	<div class="print" aria-live="polite">
+		{photos.map((photo, index) => (
+			<img src={`/prints/${photo.name}.webp`} alt={photo.alt} width="1344" height="456"
+				hidden={index !== 0} data-settings={photo.settings} />
+		))}
+	</div>
+	<figcaption class="muted">
+		<svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+			<path fill-rule="evenodd" d="M5 2h6v2h4v10H1V4h4zm1 1v2H2v8h12V5h-4V3zM6 6h4v1h1v4h-1v1H6v-1H5V7h1zm1 1v1H6v2h1v1h2v-1h1V8H9V7z"/>
+		</svg>
+		Sony α6400 <span class="settings">· {photos[0].settings}</span>
+		<div class="controls js-only">
+			<button aria-label="Previous photo">←</button>
+			<span aria-live="polite">01 / {String(photos.length).padStart(2, "0")}</span>
+			<button aria-label="Next photo">→</button>
+		</div>
+	</figcaption>
+</figure>
+
+<script>
+	const photos = document.querySelectorAll<HTMLImageElement>('.print img');
+	const controls = document.querySelector('.controls')!;
+	let index = 0;
+	const pad = (n: number) => String(n).padStart(2, '0');
+	function change(delta: number) {
+		photos[index].hidden = true;
+		index = (index + delta + photos.length) % photos.length;
+		photos[index].hidden = false;
+		document.querySelector('.settings')!.textContent = '· ' + photos[index].dataset.settings;
+		controls.querySelector('span')!.textContent = pad(index + 1) + ' / ' + pad(photos.length);
+	}
+	controls.querySelectorAll('button').forEach((button, i) => {
+		button.addEventListener('click', () => change(i ? 1 : -1));
+		button.addEventListener('keydown', event => {
+			if (event.key === 'ArrowRight') change(1);
+			if (event.key === 'ArrowLeft') change(-1);
+		});
+	});
+</script>
+
+<style>
+	figure { margin: 28px 0 0; }
+	.print { background: #10181e; }
+	img { display: block; width: 100%; height: auto; image-rendering: pixelated; }
+	@media (prefers-reduced-motion: no-preference) {
+		img { animation: print-in .55s ease-out; }
+		@keyframes print-in { from { clip-path: polygon(0 0, 0 0, -25% 100%, 0 100%); }
+			to { clip-path: polygon(0 0, 125% 0, 100% 100%, 0 100%); } }
+	}
+	figcaption,.controls { display: flex; align-items: center; font-size: 12px; gap: 8px; }
+	figcaption { margin-top: 4px; min-height: 36px; }
+	.controls { margin-left: auto; margin-right: -8px; gap: 4px; }
+	button { width: 36px; height: 36px; font-size: 18px; line-height: 1; }
+	@media(max-width: 500px) {
+		.settings { display: none; }
+		img { height: 148px; object-fit: cover; image-rendering: auto; }
+	}
+</style>

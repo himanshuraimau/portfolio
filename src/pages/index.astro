@@ -1,10 +1,16 @@
 ---
+import { getCollection } from 'astro:content';
+import ContactLinks from '../components/ContactLinks.astro';
+import Prints from '../components/Prints.astro';
+import ProjectRow from '../components/ProjectRow.astro';
+
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PostList from '../components/PostList.astro';
 import { getPosts, byDateDesc } from '../lib/blog';
 import { SITE, LINKS } from '../consts';
 
-const posts = (await getPosts()).sort(byDateDesc).slice(0, 5);
+const posts = (await getPosts()).sort(byDateDesc).slice(0, 1);
+const [featured] = (await getCollection('projects')).sort((a,b) => a.data.order - b.data.order);
 
 const jsonLd = [
 	{
@@ -30,34 +36,53 @@ const jsonLd = [
 ---
 
 <BaseLayout jsonLd={jsonLd}>
-	<h1>{SITE.name}</h1>
-	<p>
-		I'm a software engineer currently interning at Morgan Stanley. I'm interested in AI
-		infrastructure and performance engineering.
+	<h1>{SITE.name}<span aria-hidden="true"></span></h1>
+	<p class="bio">
+		I’m a final-year engineering student and software engineering intern at <strong>Morgan&nbsp;Stanley</strong>. I’m learning LLM inference, CUDA and distributed systems.
 	</p>
-	<p>I like building reliable systems and making them faster.</p>
-
-	<nav class="links" aria-label="Find me online">
-		{
-			LINKS.map((link) => (
-				<a
-					href={link.href}
-					target={link.href.startsWith('http') ? '_blank' : undefined}
-					rel={link.href.startsWith('http') ? 'noopener noreferrer' : undefined}
-				>
-					{link.label}
-				</a>
-			))
-		}
-	</nav>
-
-	{
-		posts.length > 0 && (
-			<section>
-				<h2>Latest writing</h2>
-				<PostList posts={posts} showCategory />
-				<p><a href="/blog/">Browse all sections →</a></p>
-			</section>
-		)
-	}
+	<ContactLinks />
+	<Prints />
+	{featured && (
+		<section>
+			<div class="heading">
+				<h2>
+					<svg viewBox="0 0 20 18" aria-hidden="true"><path d="M0 2h8v2h2v1h9v3H5v2H4v3H3v3H2v-1H0zm6 7h14v3h-1v3h-1v2H4v-2h1v-3h1z" /></svg>
+					Featured work
+				</h2>
+				<a href="/work/">All work →</a>
+			</div>
+			<ProjectRow project={featured} />
+		</section>
+	)}
+	{posts.length > 0 && (
+		<section>
+			<div class="heading">
+				<h2>
+					<svg viewBox="0 0 20 20" aria-hidden="true"><path fill-rule="evenodd" d="M3 1h14v18H3v-3H1v-2h2v-3H1V9h2V6H1V4h2zm2 2v14h10V3zm2 2h6v2H7zm0 4h6v2H7z" /></svg>
+					Latest field note
+				</h2>
+				<a href="/notes/">All notes →</a>
+			</div>
+			<PostList posts={posts} />
+		</section>
+	)}
 </BaseLayout>
+<style>
+	h1 { font-size: clamp(50px, 9vw, 68px); margin-bottom: 14px; }
+	h1 span { display: inline-block; background: var(--link); height: .105em; width: .38em; margin-left: .09em; }
+	.bio { font-size: 16px; line-height: 1.75; text-wrap: pretty; }
+	strong { font-weight: 600; color: var(--text); }
+	section { margin-top: 34px; }
+	.heading,h2 { display: flex; align-items: center; gap: 12px; }
+	.heading { justify-content: space-between; margin-bottom: 19px; }
+	.heading::before { content: ''; height: 1px; background: var(--rule); flex: 1; order: 1; }
+	h2 { margin: 0; font-size: 30px; }
+	svg { fill: var(--link); width: 20px; }
+	.heading a { order: 2; font-size: 13px; }
+	@media (max-width: 540px) {
+		.bio { font-size: 14px; }
+		h2 { gap: 8px; font-size: 26px; }
+		.heading a { font-size: 12px; }
+		section { margin-top: 26px; }
+	}
+</style>

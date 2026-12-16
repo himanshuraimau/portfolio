@@ -1,0 +1,53 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { LINKS, SITE } from '../consts';
+const projects = (await getCollection('projects')).sort((a,b) => a.data.order - b.data.order);
+const email = LINKS.find(link => link.label === 'Email')!.href;
+---
+<BaseLayout title="Résumé">
+	<div class="title">
+		<h1>{SITE.name}</h1>
+		<button type="button" class="js-only">Print / Save PDF</button>
+	</div>
+	<nav aria-label="Contact">
+		<a href={email}>{email.slice(7)}</a>
+		{LINKS.filter(l => ['GitHub','LinkedIn'].includes(l.label)).map(l => <a href={l.href}>{l.label} ↗</a>)}
+	</nav>
+	<h2>Experience</h2>
+	<h3>Software Engineering Intern · Morgan Stanley</h3>
+	<h3>Technical Workshop Mentor · SIT</h3>
+	<p>Led a team of student mentors and designed workshops on C, C++, operating systems, web development and DevOps for junior students.</p>
+	<h3>Freelance Full Stack Developer</h3>
+	<p>Built Flinote AI to turn documents and recordings into study materials. Developed the user and admin applications for StreamIt, a live streaming platform with role-based access.</p>
+	<h2>Selected projects</h2>
+	{projects.map(({data}) => (
+		<div>
+			<h3><a href={data.links[0].href}>{data.title} ↗</a> <span class="muted">{data.stack.join(' · ')}</span></h3>
+			<p>{data.summary}</p>
+		</div>
+	))}
+	<h2>Education</h2>
+	<h3>Siddaganga Institute of Technology · 2023–2027</h3>
+	<p>B.Tech in Artificial Intelligence and Data Science</p>
+</BaseLayout>
+<script>
+	document.querySelector('.title button')?.addEventListener('click', () => window.print());
+</script>
+<style>
+	.title, nav { display: flex; justify-content: space-between; align-items: center; gap: 8px 20px; flex-wrap: wrap; }
+	h1 { margin: 0; }
+	nav { margin-top: 16px; justify-content: flex-start; }
+	nav, button { font-size: 13px; }
+	h3 { font-size: 15px; margin: 20px 0 5px; }
+	span { display: inline-block; font-weight: 400; }
+	@media print {
+		:global(html), :global(body) { background: white; color: #222; }
+		:global(header), :global(footer), :global(.terrain), button { display: none; }
+		:global(body), nav, span { font: 10pt/1.3 Arial, sans-serif; }
+		h1, h2, h3, a, span { color: black; font-family: Arial, sans-serif; }
+		h1 { font-size: 22pt; }
+		h2 { font-size: 15pt; margin: 14pt 0 6pt; border-bottom: 1px solid #aaa; }
+		h3 { font-size: 11pt; margin: 10pt 0 4pt; }
+	}
+</style>
