@@ -1,11 +1,11 @@
 ---
 import type { Post } from '../lib/blog';
 import { categoryInfo } from '../lib/blog';
-interface Props { posts: Post[]; showCategory?: boolean }
-const { posts, showCategory = false } = Astro.props;
+interface Props { posts: Post[]; showCategory?: boolean; compact?: boolean }
+const { posts, showCategory = false, compact = false } = Astro.props;
 const fmt = new Intl.DateTimeFormat('en-GB', { day: '2-digit', month: 'short', timeZone: 'UTC' });
 ---
-<ul class="post-list">
+<ul class:list={['post-list', { compact }]}>
 	{posts.map(post => (
 		<li>
 			<time datetime={post.data.date.toISOString()}>{fmt.format(post.data.date)}</time>
@@ -16,8 +16,10 @@ const fmt = new Intl.DateTimeFormat('en-GB', { day: '2-digit', month: 'short', t
 <style>
 	.post-list { list-style: none; margin: 0; padding: 0; }
 	li { display: grid; grid-template-columns: 82px 1fr; gap: 18px; padding: 17px 0; border-bottom: 1px solid var(--rule); }
+	.compact li { grid-template-columns: 72px 1fr; gap: 13px; padding: 10px 0; border: 0; }
 	time { padding-top: 4px; color: var(--muted); font: 12px/1.5 var(--mono); }
 	a { color: var(--text); font-size: 18px; line-height: 1.4; }
+	.compact a { font-size: 17px; }
 	small { display: block; margin-top: 3px; color: var(--muted); font: 11px/1.5 var(--mono); }
 	@media (max-width: 500px) { li { grid-template-columns: 64px 1fr; gap: 10px; } a { font-size: 17px; } }
 </style>

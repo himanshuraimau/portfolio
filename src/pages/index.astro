@@ -22,7 +22,7 @@ const jsonLd = [
 ---
 
 <BaseLayout hero="home" jsonLd={jsonLd}>
-	<div class="home-intro">
+	<div class="home-intro" id="intro">
 		<div>
 			<h1>{SITE.name.toLowerCase()}</h1>
 			<p class="place"><span class="place-mark" aria-hidden="true">◌</span> bengaluru, india <span aria-hidden="true">·</span> <span class="clock js-only" title="India Standard Time"><time></time> ist</span></p>
@@ -34,29 +34,30 @@ const jsonLd = [
 		</div>
 	</div>
 	<section class="scroll-section" id="work" aria-labelledby="work-heading">
-		<p class="eyebrow">01 / work</p>
-		<h2 id="work-heading">work</h2>
-		<p class="page-intro">a record of building software, mentoring, and learning with other people.</p>
-		<ExperienceLog />
-		<p class="section-end">a concise version is in my <a href="/resume/">résumé</a>.</p>
+		<div class="section-body">
+			<h2 id="work-heading">work</h2>
+			<ExperienceLog />
+			<p class="section-end">more in my <a href="/resume/">résumé</a> <span aria-hidden="true">↗</span></p>
+		</div>
 	</section>
 	<section class="scroll-section" id="lab" aria-labelledby="lab-heading">
-		<p class="eyebrow">02 / lab</p>
-		<h2 id="lab-heading">lab</h2>
-		<p class="page-intro">small systems and experiments, with source code and notes on what i built.</p>
-		<ProjectIndex />
+		<div class="section-body">
+			<h2 id="lab-heading">lab</h2>
+			<ProjectIndex compact />
+		</div>
 	</section>
 	<section class="scroll-section" id="notes" aria-labelledby="notes-heading">
-		<p class="eyebrow">03 / notes</p>
-		<h2 id="notes-heading">field notes</h2>
-		<p class="page-intro">a dated record of ideas i’m working through, from language models to finance.</p>
-		<NotesIndex />
+		<div class="section-body">
+			<h2 id="notes-heading">field notes</h2>
+			<NotesIndex compact />
+		</div>
 	</section>
 	<section class="scroll-section" id="photos" aria-labelledby="photos-heading">
-		<p class="eyebrow">04 / photos</p>
-		<h2 id="photos-heading">photos</h2>
-		<p class="page-intro">a few photographic prints from the site archive. i’ll add selected full photographs here as i finish editing them.</p>
-		<PhotoGallery />
+		<div class="section-body">
+			<h2 id="photos-heading">photos</h2>
+			<p class="photo-intro">a few photographic prints from the archive. more photographs are coming as i finish editing them.</p>
+			<PhotoGallery />
+		</div>
 	</section>
 </BaseLayout>
 
@@ -71,24 +72,27 @@ const jsonLd = [
 </script>
 
 <style>
-	.home-intro { min-height: max(520px, calc(100svh - clamp(185px, 20vw, 225px))); display: grid; align-items: center; padding-block: 48px 100px; }
+	.home-intro { min-height: 100svh; display: grid; align-items: center; padding-block: calc(var(--home-art-height) + 48px) 100px; scroll-snap-align: start; }
 	.home-intro > div { max-width: 42rem; }
-	h1 { margin-bottom: 2px; font-size: clamp(29px, 3vw, 32px); }
-	.place { margin-bottom: 45px; color: var(--muted); font-size: 17px; line-height: 1.4; }
+	h1 { margin-bottom: 2px; font-size: clamp(26px, 3vw, 29px); }
+	.place { margin-bottom: 42px; color: var(--muted); font-size: 16px; line-height: 1.4; }
 	.place span[aria-hidden]:not(.place-mark) { margin-inline: 5px; }
 	.place-mark { color: var(--accent); margin-right: 5px; font-size: 19px; }
 	.clock { text-decoration: underline; text-decoration-style: dotted; text-decoration-color: var(--rule); text-underline-offset: 4px; }
-	.bio { max-width: 40rem; font-size: 20px; line-height: 1.55; }
-	.bio p { margin-bottom: 17px; }
+	.bio { max-width: 40rem; font-size: 18px; line-height: 1.55; }
+	.bio p { margin-bottom: 15px; }
 	.bio a { color: var(--text); text-decoration: underline; text-decoration-style: dotted; text-decoration-color: var(--muted); text-underline-offset: .18em; }
-	.scroll-section { min-height: 100svh; padding-block: clamp(96px, 12vw, 150px) 150px; border-top: 1px solid var(--rule); scroll-margin-top: 0; }
-	.scroll-section h2 { margin: 0 0 18px; font-size: clamp(29px, 4vw, 34px); }
-	.section-end { margin-top: 34px; font-size: 16px; }
+	.scroll-section { min-height: 100svh; padding-bottom: 140px; scroll-snap-align: start; }
+	.section-body { padding-top: calc(var(--home-art-height) + clamp(72px, 9vh, 100px)); }
+	.scroll-section h2 { margin: 0; font-size: clamp(25px, 3vw, 29px); }
+	.section-end { margin-top: 25px; font-size: 15px; }
+	.photo-intro { margin-top: 24px; max-width: 32rem; font-size: 17px; }
 	#photos { padding-bottom: 180px; }
 	@media (max-width: 620px) {
-		.home-intro { min-height: max(570px, calc(100svh - 148px)); padding-block: 38px 110px; }
+		.home-intro { padding-block: calc(var(--home-art-height) + 38px) 110px; }
 		.place { margin-bottom: 32px; font-size: 15px; }
-		.bio { font-size: 18px; }
-		.scroll-section { padding-block: 90px 140px; }
+		.bio { font-size: 17px; }
+		.section-body { padding-top: calc(var(--home-art-height) + 68px); }
+		.scroll-section { padding-bottom: 130px; }
 	}
 </style>

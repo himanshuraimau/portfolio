@@ -6,7 +6,7 @@ Newsreader is self-hosted through Fontsource for the reading typeface; JetBrains
 
 ## Routes and content
 
-- `/` — one continuous page with intro, work, lab, notes, and photos. The fixed bottom navigation uses section anchors; its dog marker follows native scrolling.
+- `/` — one continuous page with intro, work, lab, notes, and photos. A single full-width print panorama stays fixed at the top and changes scene as the next section scrolls beneath it. The fixed bottom navigation uses section anchors; its dog marker follows native scrolling, with gentle section snapping and no visible browser scrollbar.
 - `/work/` — direct experience index retained for existing links
 - `/lab/` — direct project index retained for existing links
 - `/work/<slug>/` — existing project details, retained for old links

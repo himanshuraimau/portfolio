@@ -1,12 +1,18 @@
 ---
 import PostList from './PostList.astro';
 import { getPosts, byDateDesc } from '../lib/blog';
+interface Props { compact?: boolean }
+const { compact = false } = Astro.props;
 const posts = (await getPosts()).sort(byDateDesc);
 ---
-{posts.length > 0 && <div class="year">{posts[0].data.date.getUTCFullYear()}</div>}
-<PostList posts={posts} showCategory />
-<p class="browse"><a href="/blog/">Browse by topic →</a></p>
+<div class:list={{ compact }}>
+	{posts.length > 0 && <div class="year">{posts[0].data.date.getUTCFullYear()}</div>}
+	<PostList posts={posts} showCategory={!compact} compact={compact} />
+	<p class="browse"><a href="/blog/">browse by topic →</a></p>
+</div>
 <style>
 	.year { margin-top: 47px; padding-bottom: 9px; border-bottom: 1px solid var(--rule); color: var(--accent); font: 12px/1.5 var(--mono); }
 	.browse { margin-top: 33px; font: 13px/1.6 var(--mono); }
+	.compact .year { margin-top: 36px; padding: 0; border: 0; }
+	.compact .browse { margin-top: 24px; }
 </style>

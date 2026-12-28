@@ -1,12 +1,18 @@
 ---
 import { getCollection, render } from 'astro:content';
 import ProjectRow from './ProjectRow.astro';
+interface Props { compact?: boolean }
+const { compact = false } = Astro.props;
 const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
 ---
-<div class="project-index">
+<div class:list={['project-index', { compact }]}>
 	{projects.map(async (project, index) => {
 		const { Content } = await render(project);
-		return <ProjectRow project={project} featured={index === 0}><Content /></ProjectRow>;
+		return <ProjectRow project={project} featured={index === 0} compact={compact}><Content /></ProjectRow>;
 	})}
 </div>
-<style>.project-index { margin-top: 42px; }</style>
+<style>
+	.project-index { margin-top: 42px; }
+	.project-index.compact { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 25px 28px; margin-top: 34px; }
+	@media (max-width: 600px) { .project-index.compact { grid-template-columns: 1fr; } }
+</style>

@@ -30,6 +30,8 @@ const section = (href: string) => href === '/' ? 'intro' : href.slice(1, -1);
 	const nav = header?.querySelector<HTMLElement>('nav');
 	const links = [...(nav?.querySelectorAll<HTMLAnchorElement>('a[data-section]') || [])];
 	const dog = nav?.querySelector<HTMLElement>('.dog');
+	const hero = document.querySelector<HTMLElement>('.hero-art--home');
+	const artScenes: Record<string, { name: string; alt: string }> = hero?.dataset.scenes ? JSON.parse(hero.dataset.scenes) : {};
 	const sections = links.map(link => document.getElementById(link.dataset.section || ''));
 	const home = header?.classList.contains('is-home') || false;
 	let frame = 0;
@@ -54,6 +56,18 @@ const section = (href: string) => href === '/' ? 'intro' : href.slice(1, -1);
 			return;
 		}
 		const tops = sections.map(section => section ? section.getBoundingClientRect().top + scrollY : 0);
+		let visible = 0;
+		while (visible < tops.length - 1 && scrollY + (hero?.offsetHeight || 0) >= tops[visible + 1]) visible++;
+		const sceneId = links[visible]?.dataset.section || 'intro';
+		const scene = artScenes[sceneId];
+		if (hero && scene && hero.dataset.activeScene !== sceneId) {
+			hero.dataset.activeScene = sceneId;
+			hero.setAttribute('aria-label', scene.alt);
+			hero.style.setProperty('--art-dark', `url('/art/${scene.name}-dark.webp')`);
+			hero.style.setProperty('--art-light', `url('/art/${scene.name}-light.webp')`);
+			hero.style.setProperty('--art-dark-mobile', `url('/art/${scene.name}-dark-mobile.webp')`);
+			hero.style.setProperty('--art-light-mobile', `url('/art/${scene.name}-light-mobile.webp')`);
+		}
 		let lower = 0;
 		while (lower < tops.length - 1 && scrollY >= tops[lower + 1]) lower++;
 		const upper = Math.min(lower + 1, tops.length - 1);
@@ -102,16 +116,18 @@ const section = (href: string) => href === '/' ? 'intro' : href.slice(1, -1);
 
 <style>
 	.site-nav { display: flex; align-items: center; border-top: 1px solid var(--rule); padding-block: 13px; gap: 12px; background: var(--bg); }
-	.site-nav.is-home { position: fixed; z-index: 20; bottom: 0; left: 50%; transform: translateX(-50%); padding-bottom: max(13px, env(safe-area-inset-bottom)); }
+	.site-nav.is-home { position: fixed; z-index: 20; bottom: 0; left: 50%; transform: translateX(-50%); border: 0; background: transparent; padding-bottom: max(13px, env(safe-area-inset-bottom)); }
+	.site-nav.is-home::before { content: ''; position: absolute; z-index: -1; left: calc(50% - 50vw); bottom: 0; width: 100vw; height: 110px; background: linear-gradient(to bottom, transparent, var(--bg) 62%); pointer-events: none; }
 	nav { position: relative; display: flex; align-items: center; flex-wrap: wrap; gap: 3px 22px; flex: 1; }
-	nav a { position: relative; display: inline-flex; align-items: center; min-height: 44px; color: var(--muted); font: 17px/1.5 var(--serif); white-space: nowrap; }
+	nav a { position: relative; display: inline-flex; align-items: center; min-height: 44px; color: var(--muted); font: 15px/1.5 var(--serif); white-space: nowrap; }
 	nav a + a::after { content: '·'; position: absolute; left: -13px; color: var(--muted); pointer-events: none; }
 	nav a[aria-current], nav a.active { color: var(--text); font-weight: 600; }
 	.dog { position: absolute; top: -24px; left: 0; width: 35px; height: 23px; color: var(--accent); pointer-events: none; will-change: transform; }
 	.dog svg { display: block; }
 	.tail { transform-origin: 32px 15px; }
 	.theme-toggle { flex: none; display: grid; place-items: center; width: 44px; height: 44px; color: var(--muted); font-size: 23px; }
+	.is-home .theme-toggle { position: fixed; right: calc(50% - 50vw + 18px); bottom: max(13px, env(safe-area-inset-bottom)); }
 	@media (prefers-reduced-motion: no-preference) { .in-motion .tail { animation: wag .28s steps(2) infinite alternate; } }
 	@keyframes wag { to { transform: rotate(-18deg); } }
-	@media (max-width: 500px) { nav { gap: 0 17px; } nav a { font-size: 15px; } nav a + a::after { left: -11px; } }
+	@media (max-width: 500px) { nav { gap: 0 17px; } nav a { font-size: 14px; } nav a + a::after { left: -11px; } .is-home .theme-toggle { right: calc(50% - 50vw + 4px); } }
 </style>

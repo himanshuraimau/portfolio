@@ -28,14 +28,18 @@ const Tag = level === 2 ? 'h2' : 'h3';
 	</article>
 </div>
 <style>
-	.observations { margin-top: 49px; border-top: 1px solid var(--rule); }
-	article { display: grid; grid-template-columns: 58px 1fr; gap: 18px; border-bottom: 1px solid var(--rule); padding: 23px 0 24px; }
-	.index { position: relative; padding-top: 6px; color: var(--accent); font: 12px/1.5 var(--mono); }
-	.index::after { content: ''; position: absolute; left: 3px; top: 28px; bottom: -24px; border-left: 1px solid var(--rule); }
+	.observations { margin-top: 35px; }
+	article { display: grid; grid-template-columns: 54px 1fr; gap: 17px; padding: 0 0 28px; }
+	.index { position: relative; padding-top: 4px; color: var(--accent); font: 11px/1.5 var(--mono); }
+	.index::before { content: ''; position: absolute; left: 41px; top: 8px; width: 5px; height: 5px; border-radius: 50%; background: var(--accent); }
+	.index::after { content: ''; position: absolute; left: 43px; top: 18px; bottom: -22px; border-left: 1px solid var(--rule); }
 	article:last-child .index::after { display: none; }
-	h2, h3 { margin: 0 0 5px; font-size: 21px; }
-	.entry p { margin: 0; }
-	details { margin-top: 12px; max-width: 33rem; }
-	summary { width: fit-content; cursor: pointer; color: var(--link); font: 13px/2 var(--mono); }
-	details p { margin-top: 8px; }
+	h2, h3 { display: inline; margin: 0; font-size: 18px; line-height: 1.4; }
+	.entry p { display: inline; margin: 0 0 0 10px; color: var(--muted); font-size: 16px; }
+	.entry p::before { content: '·'; margin-right: 10px; color: var(--accent); }
+	details { max-width: 35rem; margin-top: 3px; }
+	summary { width: fit-content; cursor: pointer; color: var(--link); font-size: 15px; line-height: 1.5; text-decoration: underline dotted var(--rule); text-underline-offset: 3px; }
+	details p { display: block; margin: 8px 0 0; font-size: 15px; }
+	details p::before { content: none; }
+	@media (max-width: 600px) { .entry p { display: block; margin: 0; } .entry p::before { content: none; } }
 </style>

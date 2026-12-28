@@ -1,12 +1,12 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 import ProjectMedia from './ProjectMedia.astro';
-interface Props { project: CollectionEntry<'projects'>; featured?: boolean }
-const { project, featured = false } = Astro.props;
+interface Props { project: CollectionEntry<'projects'>; featured?: boolean; compact?: boolean }
+const { project, featured = false, compact = false } = Astro.props;
 const { id, data } = project;
 const url = `/work/${id}/`;
 ---
-<article class:list={{ featured }}>
+<article class:list={{ featured, compact }}>
 	<ProjectMedia project={project} />
 	<div>
 		<h3><a href={url}>{data.title} <span aria-hidden="true">↗</span></a></h3>
@@ -33,14 +33,21 @@ const url = `/work/${id}/`;
 <style>
 	article { display: grid; grid-template-columns: 31% 1fr; gap: 24px; align-items: center; border-top: 1px solid var(--rule); padding-block: 28px; }
 	article.featured { grid-template-columns: 48% 1fr; border-top: 0; padding-top: 0; padding-bottom: 36px; }
+	article.compact { display: block; min-width: 0; border: 0; padding: 0; }
+	article.compact.featured { display: grid; grid-template-columns: 37% 1fr; gap: 22px; grid-column: 1 / -1; align-items: center; }
+	article.compact:not(.featured) > div { margin-top: 12px; }
 	h3 { margin: 0 0 7px; font-size: 21px; line-height: 1.3; }
 	.featured h3 { font-size: 25px; }
+	.compact h3, .compact.featured h3 { font-size: 18px; }
 	h3 a { color: var(--text); }
 	h3 span { color: var(--link); font-weight: 400; font-size: 16px; }
 	p { margin-bottom: 10px; font-size: 16px; line-height: 1.55; text-wrap: pretty; }
+	.compact p { margin-bottom: 5px; font-size: 15px; line-height: 1.45; }
 	.muted { font-size: 12px; }
+	.compact .muted { font-size: 10px; }
 	.actions, .bar { display: flex; gap: 18px; font: 12px/1.7 var(--mono); align-items: center; }
 	.actions { margin-top: 10px; text-transform: lowercase; }
+	.compact .actions { margin-top: 5px; }
 	button:hover { text-decoration: underline; }
 	dialog {
 		width: min(92vw, 640px); max-height: 80dvh; padding: 0 24px 24px;
@@ -51,8 +58,10 @@ const url = `/work/${id}/`;
 	.bar button { width: 40px; height: 48px; font-size: 24px; }
 	dialog h2 { margin: 24px 0 0; font-size: 27px; }
 	@media(max-width: 600px) {
-		article, article.featured { grid-template-columns: 1fr; gap: 16px; }
+		article, article.featured, article.compact.featured { grid-template-columns: 1fr; gap: 16px; }
 		article.featured { padding-bottom: 28px; }
+		article.compact.featured { display: block; padding-bottom: 0; }
+		article.compact.featured > div { margin-top: 12px; }
 	}
 </style>
 <script>
