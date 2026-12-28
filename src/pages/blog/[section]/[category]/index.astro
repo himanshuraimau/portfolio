@@ -24,7 +24,7 @@ const sec = sectionInfo(section);
 const cat = categoryInfo(section, category);
 ---
 
-<BaseLayout title={cat.title} description={cat.description || undefined}>
+<BaseLayout title={cat.title} description={cat.description || undefined} hero="notes">
 	<Breadcrumbs
 		items={[
 			{ label: 'Blog', href: '/blog/' },

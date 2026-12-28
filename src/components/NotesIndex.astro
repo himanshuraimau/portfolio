@@ -1,0 +1,12 @@
+---
+import PostList from './PostList.astro';
+import { getPosts, byDateDesc } from '../lib/blog';
+const posts = (await getPosts()).sort(byDateDesc);
+---
+{posts.length > 0 && <div class="year">{posts[0].data.date.getUTCFullYear()}</div>}
+<PostList posts={posts} showCategory />
+<p class="browse"><a href="/blog/">Browse by topic →</a></p>
+<style>
+	.year { margin-top: 47px; padding-bottom: 9px; border-bottom: 1px solid var(--rule); color: var(--accent); font: 12px/1.5 var(--mono); }
+	.browse { margin-top: 33px; font: 13px/1.6 var(--mono); }
+</style>

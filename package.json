@@ -8,6 +8,7 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
+    "check": "astro check",
     "preview": "astro preview",
     "astro": "astro"
   },
@@ -15,7 +16,11 @@
     "@astrojs/rss": "^4.0.19",
     "@astrojs/sitemap": "^3.7.6",
     "@fontsource-variable/jetbrains-mono": "^5.3.1",
-    "@fontsource/jersey-10": "^5.3.1",
+    "@fontsource-variable/newsreader": "^6.0.2",
     "astro": "^7.4.13"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "typescript": "^6"
   }
 }

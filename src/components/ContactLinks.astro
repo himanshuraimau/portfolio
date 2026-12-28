@@ -1,30 +1,14 @@
 ---
 import { LINKS } from '../consts';
-
-const contacts = [
-	{ label: 'GitHub', path: 'M9 22v-4c-4.5 1.5-4.5-2-6-2.5M15 22v-4a4 4 0 0 0-1-3c3-.35 6-1.5 6-6a4.6 4.6 0 0 0-1.3-3.4A4.4 4.4 0 0 0 18.6 2S17.4 1.6 15 3a13 13 0 0 0-6 0C6.6 1.6 5.4 2 5.4 2a4.4 4.4 0 0 0-.1 3.6A4.6 4.6 0 0 0 4 9c0 4.5 3 5.65 6 6a4 4 0 0 0-1 3' },
-	{ label: 'LinkedIn', path: 'M3 9h4v12H3zM3 4.5a2 2 0 1 1 4 0 2 2 0 1 1-4 0ZM10 9h3.5v2A4 4 0 0 1 21 13v8h-4v-7a1.7 1.7 0 0 0-3.4 0v7H10z' },
-	{ label: 'Résumé', path: 'M5 2h9l5 5v15H5zM14 2v6h5M9 12h6m-6 4h6' },
-	{ label: 'Email', path: 'M2 5h20v14H2zM2 6l10 7L22 6' },
-];
+const order = ['GitHub', 'Email', 'LinkedIn'];
+const contacts = order.map(label => LINKS.find(link => link.label === label)).filter(Boolean);
 ---
-<nav class="contacts" aria-label="Contact and résumé">
-	{contacts.map(({ label, path }) => (
-		<a href={label === 'Résumé' ? '/resume/' : LINKS.find(link => link.label === label)!.href}>
-			<svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8"
-				stroke-linejoin="round" stroke-linecap="round" viewBox="0 0 24 24" aria-hidden="true"><path d={path} /></svg>
-			{label}
-		</a>
-	))}
+<nav class="contacts" aria-label="Contact links">
+	{contacts.map(link => <a href={link!.href}>{link!.label.toLowerCase()}</a>)}
+	<a href="/resume/">résumé</a>
 </nav>
 <style>
-	.contacts, a { display: flex; align-items: center; }
-	.contacts { gap: 6px 25px; flex-wrap: wrap; margin-top: 16px; font-size: 14px; }
-	a { gap: 7px; min-height: 28px; }
-	@media(max-width: 500px) {
-		.contacts { font-size: 12px; gap: 6px 14px; }
-		a { gap: 4px; }
-		svg { width: 14px; }
-	}
-	@media(max-width: 375px) { svg { display: none; } }
+	.contacts { display: flex; flex-wrap: wrap; align-items: center; gap: 0 25px; margin-top: 27px; }
+	a { display: inline-flex; min-height: 44px; align-items: center; color: var(--body); font: 18px/1.5 var(--serif); text-decoration: underline; text-decoration-style: dotted; text-decoration-color: var(--rule); text-underline-offset: 4px; }
+	@media (max-width: 500px) { .contacts { gap: 0 18px; } a { font-size: 16px; } }
 </style>

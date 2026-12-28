@@ -1,0 +1,12 @@
+---
+import { getCollection, render } from 'astro:content';
+import ProjectRow from './ProjectRow.astro';
+const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+---
+<div class="project-index">
+	{projects.map(async (project, index) => {
+		const { Content } = await render(project);
+		return <ProjectRow project={project} featured={index === 0}><Content /></ProjectRow>;
+	})}
+</div>
+<style>.project-index { margin-top: 42px; }</style>

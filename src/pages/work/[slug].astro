@@ -11,8 +11,8 @@ const { project } = Astro.props;
 const { Content } = await render(project);
 const { title, summary, poster, links, alt } = project.data;
 ---
-<BaseLayout title={title} description={summary} image={poster} imageAlt={alt}>
-	<a class="muted" href="/work/">← All work</a>
+<BaseLayout title={title} description={summary} image={poster} imageAlt={alt} hero="lab">
+	<a class="muted" href="/#lab">← all projects</a>
 	<article>
 		<h1>{title}</h1>
 		<p>{summary}</p>

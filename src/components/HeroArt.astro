@@ -1,0 +1,28 @@
+---
+interface Props { scene: 'home' | 'work' | 'lab' | 'notes' | 'photos' }
+const { scene } = Astro.props;
+const art: Record<Props['scene'], { name: string; alt: string }> = {
+	home: { name: 'rooftops', alt: 'Dithered rooftops, palms and a distant ridge beneath a cloudy sky' },
+	work: { name: 'hills', alt: 'Dithered rocky hills beneath a storm cloud' },
+	lab: { name: 'rooftops', alt: 'Dithered rooftops and a distant ridge' },
+	notes: { name: 'palm', alt: 'Dithered palm leaves against evening clouds' },
+	photos: { name: 'hills', alt: 'Dithered rocky hills beneath a storm cloud' },
+};
+const { name, alt } = art[scene];
+const style = `--art-dark:url('/art/${name}-dark.webp');--art-light:url('/art/${name}-light.webp');--art-dark-mobile:url('/art/${name}-dark-mobile.webp');--art-light-mobile:url('/art/${name}-light-mobile.webp')`;
+---
+
+<div id={scene === 'home' ? 'intro' : undefined} class:list={['hero-art', { 'hero-art--home': scene === 'home' }]} style={style} role="img" aria-label={alt}></div>
+
+<style>
+	.hero-art { width: 100%; height: clamp(125px, 16vw, 170px); background-image: var(--art-dark); background-position: center top; background-repeat: no-repeat; background-size: 100% 100%; image-rendering: pixelated; }
+	.hero-art--home { height: clamp(185px, 20vw, 225px); }
+	:global(:root[data-theme='light']) .hero-art { background-image: var(--art-light); }
+	@media (prefers-color-scheme: light) { :global(:root:not([data-theme])) .hero-art { background-image: var(--art-light); } }
+	@media (max-width: 620px) {
+		.hero-art { height: 118px; background-image: var(--art-dark-mobile); }
+		.hero-art--home { height: 148px; }
+		:global(:root[data-theme='light']) .hero-art { background-image: var(--art-light-mobile); }
+		@media (prefers-color-scheme: light) { :global(:root:not([data-theme])) .hero-art { background-image: var(--art-light-mobile); } }
+	}
+</style>

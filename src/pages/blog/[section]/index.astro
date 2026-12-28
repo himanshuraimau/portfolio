@@ -32,7 +32,7 @@ const { categories } = Astro.props;
 const info = sectionInfo(section);
 ---
 
-<BaseLayout title={info.title} description={info.description || undefined}>
+<BaseLayout title={info.title} description={info.description || undefined} hero="notes">
 	<Breadcrumbs items={[{ label: 'Blog', href: '/blog/' }, { label: info.title }]} />
 	<h1>{info.title}</h1>
 	{info.description && <p class="muted">{info.description}</p>}

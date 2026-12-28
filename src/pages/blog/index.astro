@@ -18,7 +18,7 @@ const sections = unique(posts.map((p) => p.section)).map((section) => {
 const latest = posts.sort(byDateDesc).slice(0, 5);
 ---
 
-<BaseLayout title="Blog" description="Notes on finance, software, AI infrastructure and performance.">
+<BaseLayout title="Blog" description="Notes on finance, software, AI infrastructure and performance." hero="notes">
 	<h1>Blog</h1>
 	{sections.length > 0 ? <LinkList items={sections} /> : <p class="muted">Nothing here yet.</p>}
 

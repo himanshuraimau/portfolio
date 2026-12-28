@@ -22,3 +22,6 @@ pnpm-debug.log*
 
 # jetbrains setting folder
 .idea/
+
+# Private edited photo inputs; only reviewed web derivatives belong in public/
+assets/photography-source/

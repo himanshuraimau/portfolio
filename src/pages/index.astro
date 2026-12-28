@@ -1,88 +1,94 @@
 ---
-import { getCollection } from 'astro:content';
 import ContactLinks from '../components/ContactLinks.astro';
-import Prints from '../components/Prints.astro';
-import ProjectRow from '../components/ProjectRow.astro';
-
+import ExperienceLog from '../components/ExperienceLog.astro';
+import ProjectIndex from '../components/ProjectIndex.astro';
+import NotesIndex from '../components/NotesIndex.astro';
+import PhotoGallery from '../components/PhotoGallery.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import PostList from '../components/PostList.astro';
-import { getPosts, byDateDesc } from '../lib/blog';
 import { SITE, LINKS } from '../consts';
-
-const posts = (await getPosts()).sort(byDateDesc).slice(0, 1);
-const [featured] = (await getCollection('projects')).sort((a,b) => a.data.order - b.data.order);
 
 const jsonLd = [
 	{
-		'@context': 'https://schema.org',
-		'@type': 'Person',
-		'@id': `${SITE.url}/#person`,
-		name: SITE.name,
-		url: SITE.url,
-		jobTitle: SITE.jobTitle,
-		description: SITE.description,
+		'@context': 'https://schema.org', '@type': 'Person', '@id': `${SITE.url}/#person`,
+		name: SITE.name, url: SITE.url, jobTitle: SITE.jobTitle, description: SITE.description,
 		worksFor: { '@type': 'Organization', name: SITE.employer },
-		sameAs: LINKS.filter((l) => l.href.startsWith('http')).map((l) => l.href),
+		sameAs: LINKS.filter(link => link.href.startsWith('http')).map(link => link.href),
 	},
 	{
-		'@context': 'https://schema.org',
-		'@type': 'WebSite',
-		name: SITE.name,
-		url: SITE.url,
-		description: SITE.description,
-		author: { '@id': `${SITE.url}/#person` },
+		'@context': 'https://schema.org', '@type': 'WebSite', name: SITE.name,
+		url: SITE.url, description: SITE.description, author: { '@id': `${SITE.url}/#person` },
 	},
 ];
 ---
 
-<BaseLayout jsonLd={jsonLd}>
-	<h1>{SITE.name}<span aria-hidden="true"></span></h1>
-	<p class="bio">
-		I’m a final-year engineering student and software engineering intern at <strong>Morgan&nbsp;Stanley</strong>. I’m learning LLM inference, CUDA and distributed systems.
-	</p>
-	<ContactLinks />
-	<Prints />
-	{featured && (
-		<section>
-			<div class="heading">
-				<h2>
-					<svg viewBox="0 0 20 18" aria-hidden="true"><path d="M0 2h8v2h2v1h9v3H5v2H4v3H3v3H2v-1H0zm6 7h14v3h-1v3h-1v2H4v-2h1v-3h1z" /></svg>
-					Featured work
-				</h2>
-				<a href="/work/">All work →</a>
+<BaseLayout hero="home" jsonLd={jsonLd}>
+	<div class="home-intro">
+		<div>
+			<h1>{SITE.name.toLowerCase()}</h1>
+			<p class="place"><span class="place-mark" aria-hidden="true">◌</span> bengaluru, india <span aria-hidden="true">·</span> <span class="clock js-only" title="India Standard Time"><time></time> ist</span></p>
+			<div class="bio">
+				<p>i’m a final-year engineering student and software engineering intern at morgan stanley. i’m learning about <a href="#lab">llm inference</a>, cuda, and distributed systems.</p>
+				<p>outside of engineering, i make <a href="#photos">photographs</a> of the sky and keep <a href="#notes">field notes</a> on what i learn.</p>
 			</div>
-			<ProjectRow project={featured} />
-		</section>
-	)}
-	{posts.length > 0 && (
-		<section>
-			<div class="heading">
-				<h2>
-					<svg viewBox="0 0 20 20" aria-hidden="true"><path fill-rule="evenodd" d="M3 1h14v18H3v-3H1v-2h2v-3H1V9h2V6H1V4h2zm2 2v14h10V3zm2 2h6v2H7zm0 4h6v2H7z" /></svg>
-					Latest field note
-				</h2>
-				<a href="/notes/">All notes →</a>
-			</div>
-			<PostList posts={posts} />
-		</section>
-	)}
+			<ContactLinks />
+		</div>
+	</div>
+	<section class="scroll-section" id="work" aria-labelledby="work-heading">
+		<p class="eyebrow">01 / work</p>
+		<h2 id="work-heading">work</h2>
+		<p class="page-intro">a record of building software, mentoring, and learning with other people.</p>
+		<ExperienceLog />
+		<p class="section-end">a concise version is in my <a href="/resume/">résumé</a>.</p>
+	</section>
+	<section class="scroll-section" id="lab" aria-labelledby="lab-heading">
+		<p class="eyebrow">02 / lab</p>
+		<h2 id="lab-heading">lab</h2>
+		<p class="page-intro">small systems and experiments, with source code and notes on what i built.</p>
+		<ProjectIndex />
+	</section>
+	<section class="scroll-section" id="notes" aria-labelledby="notes-heading">
+		<p class="eyebrow">03 / notes</p>
+		<h2 id="notes-heading">field notes</h2>
+		<p class="page-intro">a dated record of ideas i’m working through, from language models to finance.</p>
+		<NotesIndex />
+	</section>
+	<section class="scroll-section" id="photos" aria-labelledby="photos-heading">
+		<p class="eyebrow">04 / photos</p>
+		<h2 id="photos-heading">photos</h2>
+		<p class="page-intro">a few photographic prints from the site archive. i’ll add selected full photographs here as i finish editing them.</p>
+		<PhotoGallery />
+	</section>
 </BaseLayout>
+
+<script>
+	const clock = document.querySelector<HTMLElement>('.clock time');
+	if (clock) {
+		const format = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit' });
+		const tick = () => { clock.textContent = format.format(new Date()); };
+		tick();
+		setInterval(tick, 60_000);
+	}
+</script>
+
 <style>
-	h1 { font-size: clamp(50px, 9vw, 68px); margin-bottom: 14px; }
-	h1 span { display: inline-block; background: var(--link); height: .105em; width: .38em; margin-left: .09em; }
-	.bio { font-size: 16px; line-height: 1.75; text-wrap: pretty; }
-	strong { font-weight: 600; color: var(--text); }
-	section { margin-top: 34px; }
-	.heading,h2 { display: flex; align-items: center; gap: 12px; }
-	.heading { justify-content: space-between; margin-bottom: 19px; }
-	.heading::before { content: ''; height: 1px; background: var(--rule); flex: 1; order: 1; }
-	h2 { margin: 0; font-size: 30px; }
-	svg { fill: var(--link); width: 20px; }
-	.heading a { order: 2; font-size: 13px; }
-	@media (max-width: 540px) {
-		.bio { font-size: 14px; }
-		h2 { gap: 8px; font-size: 26px; }
-		.heading a { font-size: 12px; }
-		section { margin-top: 26px; }
+	.home-intro { min-height: max(520px, calc(100svh - clamp(185px, 20vw, 225px))); display: grid; align-items: center; padding-block: 48px 100px; }
+	.home-intro > div { max-width: 42rem; }
+	h1 { margin-bottom: 2px; font-size: clamp(29px, 3vw, 32px); }
+	.place { margin-bottom: 45px; color: var(--muted); font-size: 17px; line-height: 1.4; }
+	.place span[aria-hidden]:not(.place-mark) { margin-inline: 5px; }
+	.place-mark { color: var(--accent); margin-right: 5px; font-size: 19px; }
+	.clock { text-decoration: underline; text-decoration-style: dotted; text-decoration-color: var(--rule); text-underline-offset: 4px; }
+	.bio { max-width: 40rem; font-size: 20px; line-height: 1.55; }
+	.bio p { margin-bottom: 17px; }
+	.bio a { color: var(--text); text-decoration: underline; text-decoration-style: dotted; text-decoration-color: var(--muted); text-underline-offset: .18em; }
+	.scroll-section { min-height: 100svh; padding-block: clamp(96px, 12vw, 150px) 150px; border-top: 1px solid var(--rule); scroll-margin-top: 0; }
+	.scroll-section h2 { margin: 0 0 18px; font-size: clamp(29px, 4vw, 34px); }
+	.section-end { margin-top: 34px; font-size: 16px; }
+	#photos { padding-bottom: 180px; }
+	@media (max-width: 620px) {
+		.home-intro { min-height: max(570px, calc(100svh - 148px)); padding-block: 38px 110px; }
+		.place { margin-bottom: 32px; font-size: 15px; }
+		.bio { font-size: 18px; }
+		.scroll-section { padding-block: 90px 140px; }
 	}
 </style>

@@ -1,0 +1,60 @@
+---
+interface Props { eagerFirst?: boolean }
+const { eagerFirst = false } = Astro.props;
+const photos = [
+	{ name: 'rooftops', alt: 'Rooftops and palms below a ridge of hills and heavy clouds', label: 'Rooftops and ridge' },
+	{ name: 'palm', alt: 'Palm leaves silhouetted against evening clouds', label: 'Evening palms' },
+	{ name: 'hills', alt: 'Two rocky hilltops under a storm cloud', label: 'Hills beneath a storm cloud' },
+];
+---
+<div class="photo-grid">
+	{photos.map((photo, index) => (
+		<figure>
+			<button type="button" class="photo-trigger" data-src={`/prints/${photo.name}.webp`} data-alt={photo.alt} aria-label={`Enlarge ${photo.label}`}>
+				<img
+					src={`/prints/thumbs/${photo.name}-768.webp`}
+					srcset={`/prints/thumbs/${photo.name}-390.webp 390w, /prints/thumbs/${photo.name}-768.webp 768w`}
+					sizes={index === 0 ? '(max-width: 820px) calc(100vw - 44px), 768px' : '(max-width: 620px) calc(100vw - 44px), 370px'}
+					alt={photo.alt} width="1344" height="456" loading={eagerFirst && index === 0 ? 'eager' : 'lazy'}
+				/>
+			</button>
+			<figcaption><span>{String(index + 1).padStart(2, '0')} / {photo.label}</span><span>Photographic print</span></figcaption>
+		</figure>
+	))}
+</div>
+<dialog class="viewer" aria-label="Photo viewer">
+	<form method="dialog"><button type="submit" class="close" aria-label="Close photo viewer">Close ×</button></form>
+	<img alt="" />
+</dialog>
+<script>
+	const dialog = document.querySelector<HTMLDialogElement>('.viewer');
+	const enlarged = dialog?.querySelector('img');
+	let trigger: HTMLButtonElement | null = null;
+	if (dialog && enlarged) {
+		document.querySelectorAll<HTMLButtonElement>('.photo-trigger').forEach(button => {
+			button.addEventListener('click', () => {
+				trigger = button;
+				enlarged.src = button.dataset.src || '';
+				enlarged.alt = button.dataset.alt || '';
+				dialog.showModal();
+			});
+		});
+		dialog.addEventListener('close', () => trigger?.focus());
+		dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
+	}
+</script>
+<style>
+	.photo-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 35px 25px; margin-top: 47px; }
+	figure { margin: 0; min-width: 0; }
+	figure:first-child { grid-column: 1 / -1; }
+	.photo-trigger { display: block; width: 100%; text-align: left; }
+	.photo-trigger img { display: block; width: 100%; height: auto; border: 1px solid var(--rule); background: var(--bg); }
+	figure:not(:first-child) img { aspect-ratio: 1.7; object-fit: cover; }
+	figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; margin-top: 11px; color: var(--muted); font: 11px/1.6 var(--mono); text-transform: lowercase; }
+	.viewer { width: 100vw; height: 100vh; max-width: none; max-height: none; margin: 0; padding: 24px; border: 0; background: var(--bg); color: var(--text); }
+	.viewer::backdrop { background: #10171bcc; }
+	.viewer form { display: flex; justify-content: end; margin-bottom: 20px; }
+	.close { min-height: 44px; padding-inline: 10px; font: 13px/1.5 var(--mono); }
+	.viewer img { display: block; max-width: 100%; max-height: calc(100vh - 115px); width: auto; height: auto; margin: auto; object-fit: contain; }
+	@media (max-width: 620px) { .photo-grid { grid-template-columns: 1fr; } figure:first-child { grid-column: auto; } figure:not(:first-child) img { aspect-ratio: auto; } }
+</style>

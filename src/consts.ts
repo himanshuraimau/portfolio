@@ -20,9 +20,11 @@ export const LINKS = [
 ];
 
 export const NAV = [
-	{ label: 'Home', href: '/' },
+	{ label: 'Intro', href: '/' },
 	{ label: 'Work', href: '/work/' },
+	{ label: 'Lab', href: '/lab/' },
 	{ label: 'Notes', href: '/notes/' },
+	{ label: 'Photos', href: '/photos/' },
 ];
 
 // Blog structure: src/content/blog/<section>/<category>/<post>.md

@@ -1,0 +1,41 @@
+---
+interface Props { level?: 2 | 3 }
+const { level = 3 } = Astro.props;
+const Tag = level === 2 ? 'h2' : 'h3';
+---
+<div class="observations">
+	<article>
+		<span class="index">01</span>
+		<div class="entry">
+			<Tag>Software Engineering Intern</Tag>
+			<p>Morgan Stanley</p>
+		</div>
+	</article>
+	<article>
+		<span class="index">02</span>
+		<div class="entry">
+			<Tag>Technical Workshop Mentor</Tag>
+			<p>Siddaganga Institute of Technology</p>
+			<details><summary>Workshop work</summary><p>Led a team of student mentors and designed workshops on C, C++, operating systems, web development and DevOps for junior students.</p></details>
+		</div>
+	</article>
+	<article>
+		<span class="index">03</span>
+		<div class="entry">
+			<Tag>Freelance Full Stack Developer</Tag>
+			<details><summary>Selected projects</summary><p>Built Flinote AI to turn documents and recordings into study materials. Developed the user and admin applications for StreamIt, a live streaming platform with role-based access.</p></details>
+		</div>
+	</article>
+</div>
+<style>
+	.observations { margin-top: 49px; border-top: 1px solid var(--rule); }
+	article { display: grid; grid-template-columns: 58px 1fr; gap: 18px; border-bottom: 1px solid var(--rule); padding: 23px 0 24px; }
+	.index { position: relative; padding-top: 6px; color: var(--accent); font: 12px/1.5 var(--mono); }
+	.index::after { content: ''; position: absolute; left: 3px; top: 28px; bottom: -24px; border-left: 1px solid var(--rule); }
+	article:last-child .index::after { display: none; }
+	h2, h3 { margin: 0 0 5px; font-size: 21px; }
+	.entry p { margin: 0; }
+	details { margin-top: 12px; max-width: 33rem; }
+	summary { width: fit-content; cursor: pointer; color: var(--link); font: 13px/2 var(--mono); }
+	details p { margin-top: 8px; }
+</style>

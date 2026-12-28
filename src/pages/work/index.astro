@@ -1,14 +1,12 @@
 ---
-import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import ProjectRow from '../../components/ProjectRow.astro';
-
-const projects = (await getCollection('projects')).sort((a,b) => a.data.order - b.data.order);
+import ExperienceLog from '../../components/ExperienceLog.astro';
 ---
-<BaseLayout title="Work" description="Projects in observability, language models and systems programming.">
-	<h1>Work</h1>
-	{projects.map(async project => {
-		const { Content } = await render(project);
-		return <ProjectRow project={project}><Content /></ProjectRow>;
-	})}
+<BaseLayout title="Work" description="Experience in software engineering, technical mentoring, and freelance development." hero="work">
+	<p class="eyebrow">01 / work</p>
+	<h1>work</h1>
+	<p class="page-intro">a record of building software, mentoring, and learning with other people.</p>
+	<ExperienceLog level={2} />
+	<p class="closing">for projects and implementation notes, visit the <a href="/#lab">lab</a>. a concise version is in my <a href="/resume/">résumé</a>.</p>
 </BaseLayout>
+<style>.closing { margin-top: 34px; }</style>

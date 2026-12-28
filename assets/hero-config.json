@@ -1,0 +1,33 @@
+{
+  "scenes": [
+    {
+      "name": "rooftops",
+      "source": "public/prints/rooftops.webp",
+      "preDithered": true,
+      "desktopCrop": [0, 0.15, 1, 0.55],
+      "mobileCrop": [0.22, 0.12, 0.56, 0.61],
+      "seed": 31
+    },
+    {
+      "name": "hills",
+      "source": "public/prints/hills.webp",
+      "preDithered": true,
+      "desktopCrop": [0, 0.15, 1, 0.55],
+      "mobileCrop": [0.22, 0.12, 0.56, 0.61],
+      "seed": 47
+    },
+    {
+      "name": "palm",
+      "source": "public/prints/palm.webp",
+      "preDithered": true,
+      "desktopCrop": [0, 0.15, 1, 0.55],
+      "mobileCrop": [0.22, 0.12, 0.56, 0.61],
+      "seed": 53
+    }
+  ],
+  "desktopSize": [960, 180],
+  "mobileSize": [390, 140],
+  "colors": 24,
+  "dissolveStart": 0.66,
+  "dissolveEnd": 1.0
+}

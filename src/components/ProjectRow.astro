@@ -1,12 +1,12 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 import ProjectMedia from './ProjectMedia.astro';
-interface Props { project: CollectionEntry<'projects'> }
-const { project } = Astro.props;
+interface Props { project: CollectionEntry<'projects'>; featured?: boolean }
+const { project, featured = false } = Astro.props;
 const { id, data } = project;
 const url = `/work/${id}/`;
 ---
-<article>
+<article class:list={{ featured }}>
 	<ProjectMedia project={project} />
 	<div>
 		<h3><a href={url}>{data.title} <span aria-hidden="true">↗</span></a></h3>
@@ -31,15 +31,16 @@ const url = `/work/${id}/`;
 	</dialog>
 )}
 <style>
-	article { display: grid; grid-template-columns: 39% 1fr; gap: 24px; align-items: center; }
-	article ~ article { border-top: 1px solid var(--rule); margin-top: 32px; padding-top: 32px; }
-	h3 { margin: 0 0 7px; font-size: 19px; line-height: 1.3; }
+	article { display: grid; grid-template-columns: 31% 1fr; gap: 24px; align-items: center; border-top: 1px solid var(--rule); padding-block: 28px; }
+	article.featured { grid-template-columns: 48% 1fr; border-top: 0; padding-top: 0; padding-bottom: 36px; }
+	h3 { margin: 0 0 7px; font-size: 21px; line-height: 1.3; }
+	.featured h3 { font-size: 25px; }
 	h3 a { color: var(--text); }
 	h3 span { color: var(--link); font-weight: 400; font-size: 16px; }
-	p { margin-bottom: 10px; font-size: 14px; line-height: 1.6; text-wrap: pretty; }
+	p { margin-bottom: 10px; font-size: 16px; line-height: 1.55; text-wrap: pretty; }
 	.muted { font-size: 12px; }
-	.actions, .bar { display: flex; gap: 18px; font-size: 13px; align-items: center; }
-	.actions { margin-top: 10px; }
+	.actions, .bar { display: flex; gap: 18px; font: 12px/1.7 var(--mono); align-items: center; }
+	.actions { margin-top: 10px; text-transform: lowercase; }
 	button:hover { text-decoration: underline; }
 	dialog {
 		width: min(92vw, 640px); max-height: 80dvh; padding: 0 24px 24px;
@@ -48,9 +49,10 @@ const url = `/work/${id}/`;
 	dialog::backdrop { background: #060c12cc; }
 	.bar { position: sticky; top: 0; justify-content: space-between; border-bottom: 1px solid var(--rule); background: var(--bg); }
 	.bar button { width: 40px; height: 48px; font-size: 24px; }
-	dialog h2 { margin: 24px 0 0; font-size: 42px; }
+	dialog h2 { margin: 24px 0 0; font-size: 27px; }
 	@media(max-width: 600px) {
-		article { grid-template-columns: 1fr; gap: 16px; }
+		article, article.featured { grid-template-columns: 1fr; gap: 16px; }
+		article.featured { padding-bottom: 28px; }
 	}
 </style>
 <script>
