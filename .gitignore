@@ -25,3 +25,5 @@ pnpm-debug.log*
 
 # Private edited photo inputs; only reviewed web derivatives belong in public/
 assets/photography-source/
+
+./PORTFOLIO_REDESIGN_BRIEF.md
